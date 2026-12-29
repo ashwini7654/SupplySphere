@@ -6,8 +6,13 @@ import { errorHandler } from "./middleware/errorHandler";
 import { requestIdMiddleware } from "./middleware/requestId";
 import { requestLoggerMiddleware } from "./middleware/requestLogger";
 import { createAuthRouter } from "./routes/auth";
-import { createDomainRouter } from "./routes/domain";
+import { createBomRouter } from "./routes/boms";
 import { createHealthRouter } from "./routes/health";
+import { createInventoryRouter } from "./routes/inventory";
+import { createMasterDataRouter } from "./routes/masterData";
+import { createProcurementRouter } from "./routes/procurement";
+import { createQualityAndDispatchRouter } from "./routes/qualityAndDispatch";
+import { createWorkOrderRouter } from "./routes/workOrders";
 
 export interface AppOptions {
   config: ApiConfig;
@@ -27,7 +32,12 @@ export function createApp({ config, isShuttingDown }: AppOptions): express.Appli
 
   app.use("/", createHealthRouter(config, isShuttingDown));
   app.use("/api/v1/auth", createAuthRouter());
-  app.use("/api/v1", createDomainRouter());
+  app.use("/api/v1", createMasterDataRouter());
+  app.use("/api/v1", createProcurementRouter());
+  app.use("/api/v1", createInventoryRouter());
+  app.use("/api/v1", createBomRouter());
+  app.use("/api/v1", createWorkOrderRouter());
+  app.use("/api/v1", createQualityAndDispatchRouter());
 
   app.use((req, res) => {
     res.status(404).json({

@@ -1,86 +1,398 @@
 openapi: 3.1.0
 info:
   title: SupplySphere Platform API
-  version: 0.1.0
+  version: 1.0.0
   description: >
-    Shared OpenAPI contract for SupplySphere procurement, warehouse,
-    production planning, and quality management services.
+    REST API contract for SupplySphere procurement, warehouse inventory ledger,
+    production planning & MRP, and quality management services.
 servers:
   - url: http://localhost/api
     description: Local Nginx Gateway
+  - url: http://localhost:4000
+    description: Direct API Service
+security:
+  - BearerAuth: []
 paths:
   /health:
     get:
       summary: Service liveness check
-      operationId: getHealth
+      security: []
       responses:
         "200":
           description: Service is alive
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ServiceHealthResponse"
   /ready:
     get:
       summary: Service readiness check
-      operationId: getReady
+      security: []
       responses:
         "200":
-          description: Service is ready to accept traffic
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ServiceReadyResponse"
+          description: Service is ready
         "503":
-          description: Service dependencies are unavailable
+          description: Service unavailable
+  /api/v1/auth/register:
+    post:
+      summary: Register a new user account
+      security: []
+      responses:
+        "201":
+          description: User registered and tokens issued
+        "400":
+          $ref: "#/components/responses/ValidationError"
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate with email and password
+      security: []
+      responses:
+        "200":
+          description: Access and refresh tokens issued
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+  /api/v1/auth/refresh:
+    post:
+      summary: Rotate refresh token and issue a new access token
+      security: []
+      responses:
+        "200":
+          description: Rotated token pair
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke refresh token
+      security: []
+      responses:
+        "204":
+          description: Logged out
+  /api/v1/auth/me:
+    get:
+      summary: Get current authenticated user profile, permissions, and scopes
+      responses:
+        "200":
+          description: Authenticated user profile
+  /api/v1/warehouses:
+    get:
+      summary: List warehouses
+      responses:
+        "200":
+          description: Paginated list of warehouses
+    post:
+      summary: Create warehouse
+      responses:
+        "201":
+          description: Warehouse created
+  /api/v1/bins:
+    get:
+      summary: List bins (filterable by warehouseId)
+      responses:
+        "200":
+          description: Paginated list of bins
+    post:
+      summary: Create bin
+      responses:
+        "201":
+          description: Bin created
+  /api/v1/items:
+    get:
+      summary: List items (raw materials, sub-assemblies, finished goods)
+      responses:
+        "200":
+          description: Paginated list of items
+    post:
+      summary: Create item
+      responses:
+        "201":
+          description: Item created
+  /api/v1/units:
+    get:
+      summary: List standard measurement units
+      responses:
+        "200":
+          description: List of units
+  /api/v1/units/convert:
+    get:
+      summary: Convert quantity between compatible units
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema: { type: string }
+        - name: to
+          in: query
+          required: true
+          schema: { type: string }
+        - name: qty
+          in: query
+          required: true
+          schema: { type: number }
+      responses:
+        "200":
+          description: Converted quantity
+  /api/v1/suppliers:
+    get:
+      summary: List suppliers
+      responses:
+        "200":
+          description: Paginated suppliers
+    post:
+      summary: Create supplier
+      responses:
+        "201":
+          description: Supplier created
+  /api/v1/purchase-orders:
+    get:
+      summary: List purchase orders (scoped for supplier role)
+      responses:
+        "200":
+          description: Paginated purchase orders
+    post:
+      summary: Create purchase order with lines
+      responses:
+        "201":
+          description: Purchase order created
+  /api/v1/purchase-orders/{id}:
+    get:
+      summary: Get purchase order details and lines
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Purchase order detail
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+  /api/v1/purchase-orders/{id}/submit:
+    post:
+      summary: Submit draft purchase order for approval
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Purchase order submitted
+  /api/v1/purchase-orders/{id}/approve:
+    post:
+      summary: Approve purchase order (enforces approval_limits)
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Purchase order approved
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+  /api/v1/purchase-orders/{id}/close:
+    post:
+      summary: Close purchase order
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Purchase order closed
+  /api/v1/goods-receipts:
+    post:
+      summary: Record goods receipt against PO lines, create batches, and append ledger entries
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "201":
+          description: Goods receipt posted
+        "409":
+          $ref: "#/components/responses/ConflictError"
+  /api/v1/inventory/balances:
+    get:
+      summary: Compute on-hand, reserved, and available inventory balances
+      responses:
+        "200":
+          description: Inventory balances
+  /api/v1/inventory/ledger:
+    get:
+      summary: List append-only inventory ledger movements
+      responses:
+        "200":
+          description: Paginated inventory ledger
+  /api/v1/inventory/batches/{id}/trace:
+    get:
+      summary: Forward and backward traceability for a batch
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Batch traceability timeline
+  /api/v1/warehouse/adjustments:
+    post:
+      summary: Record audited inventory adjustment
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "201":
+          description: Adjustment recorded
+  /api/v1/boms:
+    get:
+      summary: List bills of materials
+      responses:
+        "200":
+          description: List of BOMs
+    post:
+      summary: Create BOM and initial active version
+      responses:
+        "201":
+          description: BOM created
+  /api/v1/boms/{id}/versions:
+    post:
+      summary: Create a new draft BOM version
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "201":
+          description: BOM version created
+  /api/v1/boms/{id}/versions/{versionId}/activate:
+    post:
+      summary: Activate a BOM version
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+        - name: versionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: BOM version activated
+  /api/v1/boms/{id}/explode:
+    post:
+      summary: Explode BOM component requirements for a target quantity
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Exploded BOM component requirements
+  /api/v1/work-orders:
+    get:
+      summary: List work orders
+      responses:
+        "200":
+          description: Paginated work orders
+    post:
+      summary: Create work order
+      responses:
+        "201":
+          description: Work order created
+  /api/v1/work-orders/{id}/reserve:
+    post:
+      summary: Lock stock and reserve materials for a work order
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "201":
+          description: Materials reserved
+        "409":
+          $ref: "#/components/responses/ConflictError"
+  /api/v1/work-orders/{id}/release:
+    post:
+      summary: Validate active BOM and reservations and release work order
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Work order released
+  /api/v1/work-orders/{id}/consume:
+    post:
+      summary: Consume reserved raw materials and append negative ISSUE ledger entries
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Materials consumed
+  /api/v1/work-orders/{id}/output:
+    post:
+      summary: Record finished goods output into quarantined batch and create QC inspection
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "201":
+          description: Production output recorded
+  /api/v1/quality-inspections:
+    get:
+      summary: List quality inspections
+      responses:
+        "200":
+          description: Paginated quality inspections
+  /api/v1/quality-inspections/{id}/decide:
+    post:
+      summary: Quality inspector approves (released) or rejects (rejected/scrap) a batch
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Quality decision recorded
+  /api/v1/dispatches:
+    get:
+      summary: List dispatches
+      responses:
+        "200":
+          description: Paginated dispatches
+    post:
+      summary: Dispatch released finished goods batch
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "201":
+          description: Dispatch recorded
+        "409":
+          $ref: "#/components/responses/ConflictError"
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
   schemas:
-    ServiceHealthResponse:
+    ApiErrorResponse:
       type: object
-      required:
-        - status
-        - service
-        - version
-        - timestamp
-        - uptimeSeconds
+      required: [error]
       properties:
-        status:
-          type: string
-          enum: [healthy, degraded, unhealthy]
-        service:
-          type: string
-        version:
-          type: string
-        timestamp:
-          type: string
-          format: date-time
-        uptimeSeconds:
-          type: number
-    ServiceReadyResponse:
-      type: object
-      required:
-        - ready
-        - service
-        - timestamp
-        - checks
-      properties:
-        ready:
-          type: boolean
-        service:
-          type: string
-        timestamp:
-          type: string
-          format: date-time
-        checks:
-          type: array
-          items:
-            type: object
-            required: [name, status]
-            properties:
-              name:
-                type: string
-              status:
-                type: string
-                enum: [up, down]
-              latencyMs:
-                type: number
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+            requestId: { type: string }
+  responses:
+    ValidationError:
+      description: Request validation error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorResponse"
+    UnauthorizedError:
+      description: Authentication failed or token invalid/expired
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorResponse"
+    ForbiddenError:
+      description: Insufficient role, permission, scope, or approval limit
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorResponse"
+    ConflictError:
+      description: State conflict, insufficient stock, quality hold, or idempotency mismatch
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorResponse"
