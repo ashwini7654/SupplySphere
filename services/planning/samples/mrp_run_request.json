@@ -1,0 +1,54 @@
+{
+  "demands": [
+    {
+      "item_id": "item-fg-pump-x1",
+      "sku": "FG-PUMP-X1",
+      "required_qty": 20,
+      "due_date": "2026-01-15"
+    }
+  ],
+  "bom_components": [
+    {
+      "parent_item_id": "item-fg-pump-x1",
+      "component_item_id": "item-rm-al-6061",
+      "component_sku": "RM-AL-6061",
+      "quantity_per_unit": 2.5,
+      "scrap_factor": 0.02
+    },
+    {
+      "parent_item_id": "item-fg-pump-x1",
+      "component_item_id": "item-rm-cu-wire",
+      "component_sku": "RM-CU-WIRE",
+      "quantity_per_unit": 0.8,
+      "scrap_factor": 0.01
+    }
+  ],
+  "inventory": [
+    {
+      "item_id": "item-rm-al-6061",
+      "sku": "RM-AL-6061",
+      "on_hand_qty": 40.0,
+      "reserved_qty": 10.0,
+      "open_po_qty": 15.0,
+      "safety_stock": 10.0,
+      "reorder_point": 25.0,
+      "lead_time_days": 5
+    },
+    {
+      "item_id": "item-rm-cu-wire",
+      "sku": "RM-CU-WIRE",
+      "on_hand_qty": 30.0,
+      "reserved_qty": 0.0,
+      "open_po_qty": 0.0,
+      "safety_stock": 5.0,
+      "reorder_point": 10.0,
+      "lead_time_days": 7
+    }
+  ],
+  "assumptions": {
+    "include_open_po": true,
+    "include_safety_stock": true,
+    "default_lead_time_days": 7,
+    "planning_horizon_days": 30
+  }
+}
