@@ -1,0 +1,66 @@
+{
+  "total_items_evaluated": 2,
+  "shortage_count": 1,
+  "items": [
+    {
+      "item_id": "item-rm-al-6061",
+      "sku": "RM-AL-6061",
+      "gross_requirement": 51.0,
+      "on_hand_qty": 40.0,
+      "reserved_qty": 10.0,
+      "open_po_qty": 15.0,
+      "safety_stock": 10.0,
+      "reorder_point": 25.0,
+      "available_stock": 45.0,
+      "net_requirement": 16.0,
+      "projected_ending_stock": -6.0,
+      "below_reorder_point": true,
+      "is_shortage": true,
+      "lead_time_days": 5,
+      "explanation": "Gross=51.0 (parent FG-PUMP-X1 (20.0 * 2.5 * (1+0.02))); Available=45.0 (OnHand=40.0 - Reserved=10.0 + OpenPO=15.0); SafetyStock=10.0; ReorderPoint=25.0; LeadTime=5d"
+    },
+    {
+      "item_id": "item-rm-cu-wire",
+      "sku": "RM-CU-WIRE",
+      "gross_requirement": 16.16,
+      "on_hand_qty": 30.0,
+      "reserved_qty": 0.0,
+      "open_po_qty": 0.0,
+      "safety_stock": 5.0,
+      "reorder_point": 10.0,
+      "available_stock": 30.0,
+      "net_requirement": 0.0,
+      "projected_ending_stock": 13.84,
+      "below_reorder_point": false,
+      "is_shortage": false,
+      "lead_time_days": 7,
+      "explanation": "Gross=16.16 (parent FG-PUMP-X1 (20.0 * 0.8 * (1+0.01))); Available=30.0 (OnHand=30.0 - Reserved=0.0 + OpenPO=0.0); SafetyStock=5.0; ReorderPoint=10.0; LeadTime=7d"
+    }
+  ],
+  "shortages": [
+    {
+      "item_id": "item-rm-al-6061",
+      "sku": "RM-AL-6061",
+      "gross_requirement": 51.0,
+      "on_hand_qty": 40.0,
+      "reserved_qty": 10.0,
+      "open_po_qty": 15.0,
+      "safety_stock": 10.0,
+      "reorder_point": 25.0,
+      "available_stock": 45.0,
+      "net_requirement": 16.0,
+      "projected_ending_stock": -6.0,
+      "below_reorder_point": true,
+      "is_shortage": true,
+      "lead_time_days": 5,
+      "explanation": "Gross=51.0 (parent FG-PUMP-X1 (20.0 * 2.5 * (1+0.02))); Available=45.0 (OnHand=40.0 - Reserved=10.0 + OpenPO=15.0); SafetyStock=10.0; ReorderPoint=25.0; LeadTime=5d"
+    }
+  ],
+  "assumptions_applied": [
+    "include_open_po=True",
+    "include_safety_stock=True",
+    "default_lead_time_days=7",
+    "planning_horizon_days=30",
+    "BOM scrap adjustment formula: qty_per_unit * (1 + scrap_factor)"
+  ]
+}
