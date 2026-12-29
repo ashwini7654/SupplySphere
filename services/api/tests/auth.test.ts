@@ -131,21 +131,21 @@ describe("SupplySphere Database, Auth & RBAC Integration", () => {
 
     // Supplier can read their own PO (PO-2026-0001 -> SUP-APEX)
     const ownPoRes = await request(app)
-      .get(`/api/v1/procurement/purchase-orders/${po1Id}`)
+      .get(`/api/v1/purchase-orders/${po1Id}`)
       .set("Authorization", `Bearer ${supplierToken}`);
     expect(ownPoRes.status).toBe(200);
     expect(ownPoRes.body.purchaseOrder.poNumber).toBe("PO-2026-0001");
 
     // Supplier is blocked from another supplier's PO (PO-2026-0002 -> SUP-TITAN)
     const otherPoRes = await request(app)
-      .get(`/api/v1/procurement/purchase-orders/${po2Id}`)
+      .get(`/api/v1/purchase-orders/${po2Id}`)
       .set("Authorization", `Bearer ${supplierToken}`);
     expect(otherPoRes.status).toBe(403);
     expect(otherPoRes.body.error.code).toBe("SCOPE_FORBIDDEN");
 
     // Supplier is denied from approving POs (RBAC 403)
     const approveDenied = await request(app)
-      .post(`/api/v1/procurement/purchase-orders/${po1Id}/approve`)
+      .post(`/api/v1/purchase-orders/${po1Id}/approve`)
       .set("Authorization", `Bearer ${supplierToken}`);
     expect(approveDenied.status).toBe(403);
   });
@@ -158,7 +158,7 @@ describe("SupplySphere Database, Auth & RBAC Integration", () => {
     });
 
     const procApprove = await request(app)
-      .post(`/api/v1/procurement/purchase-orders/${po2Id}/approve`)
+      .post(`/api/v1/purchase-orders/${po2Id}/approve`)
       .set("Authorization", `Bearer ${procLogin.body.accessToken}`);
     expect(procApprove.status).toBe(403);
     expect(procApprove.body.error.code).toBe("APPROVAL_LIMIT_EXCEEDED");
@@ -169,7 +169,7 @@ describe("SupplySphere Database, Auth & RBAC Integration", () => {
     });
 
     const finApprove = await request(app)
-      .post(`/api/v1/procurement/purchase-orders/${po2Id}/approve`)
+      .post(`/api/v1/purchase-orders/${po2Id}/approve`)
       .set("Authorization", `Bearer ${finLogin.body.accessToken}`);
     expect(finApprove.status).toBe(200);
     expect(finApprove.body.status).toBe("approved");

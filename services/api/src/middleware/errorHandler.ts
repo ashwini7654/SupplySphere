@@ -4,11 +4,13 @@ import { logger } from "../lib/logger";
 export class AppError extends Error {
   public readonly statusCode: number;
   public readonly code: string;
+  public readonly details?: unknown;
 
-  constructor(message: string, statusCode = 500, code = "INTERNAL_ERROR") {
+  constructor(message: string, statusCode = 500, code = "INTERNAL_ERROR", details?: unknown) {
     super(message);
     this.statusCode = statusCode;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -20,6 +22,7 @@ export function errorHandler(
 ): void {
   const statusCode = err instanceof AppError ? err.statusCode : 500;
   const code = err instanceof AppError ? err.code : "INTERNAL_ERROR";
+  const details = err instanceof AppError ? err.details : undefined;
 
   logger.error("request_failed", {
     requestId: req.id,
@@ -32,6 +35,7 @@ export function errorHandler(
     error: {
       code,
       message: statusCode >= 500 ? "Internal server error" : err.message,
+      ...(details !== undefined ? { details } : {}),
       requestId: req.id,
     },
   });
