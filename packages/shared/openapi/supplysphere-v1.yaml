@@ -1,0 +1,86 @@
+openapi: 3.1.0
+info:
+  title: SupplySphere Platform API
+  version: 0.1.0
+  description: >
+    Shared OpenAPI contract for SupplySphere procurement, warehouse,
+    production planning, and quality management services.
+servers:
+  - url: http://localhost/api
+    description: Local Nginx Gateway
+paths:
+  /health:
+    get:
+      summary: Service liveness check
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceHealthResponse"
+  /ready:
+    get:
+      summary: Service readiness check
+      operationId: getReady
+      responses:
+        "200":
+          description: Service is ready to accept traffic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceReadyResponse"
+        "503":
+          description: Service dependencies are unavailable
+components:
+  schemas:
+    ServiceHealthResponse:
+      type: object
+      required:
+        - status
+        - service
+        - version
+        - timestamp
+        - uptimeSeconds
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        service:
+          type: string
+        version:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        uptimeSeconds:
+          type: number
+    ServiceReadyResponse:
+      type: object
+      required:
+        - ready
+        - service
+        - timestamp
+        - checks
+      properties:
+        ready:
+          type: boolean
+        service:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        checks:
+          type: array
+          items:
+            type: object
+            required: [name, status]
+            properties:
+              name:
+                type: string
+              status:
+                type: string
+                enum: [up, down]
+              latencyMs:
+                type: number

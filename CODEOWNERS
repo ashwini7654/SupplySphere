@@ -1,0 +1,22 @@
+# SupplySphere Domain Ownership
+
+# Frontend & Operations UI
+/apps/web/          @supplysphere/frontend-team
+
+# Core Domain API (Procurement, Warehouse, Quality)
+/services/api/      @supplysphere/backend-team
+
+# Production Planning & MRP Engine
+/services/planning/ @supplysphere/planning-team
+
+# Background Workers
+/services/worker/   @supplysphere/backend-team
+
+# Shared Contracts & Types
+/packages/shared/   @supplysphere/platform-team
+
+# Infrastructure, Docker, & Reverse Proxy
+/infra/             @supplysphere/platform-team
+
+# Architecture & Technical Documentation
+/docs/              @supplysphere/architecture-team
