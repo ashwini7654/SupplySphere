@@ -7,6 +7,10 @@ export interface ApiConfig {
   redisUrl: string;
   corsOrigin: string;
   shutdownTimeoutMs: number;
+  jwtSecret: string;
+  jwtRefreshSecret: string;
+  accessTokenTtlSeconds: number;
+  refreshTokenTtlSeconds: number;
 }
 
 export function loadConfig(): ApiConfig {
@@ -19,5 +23,9 @@ export function loadConfig(): ApiConfig {
     redisUrl: process.env.REDIS_URL ?? "",
     corsOrigin: process.env.CORS_ORIGIN ?? "*",
     shutdownTimeoutMs: Number.parseInt(process.env.SHUTDOWN_TIMEOUT_MS ?? "10000", 10),
+    jwtSecret: process.env.JWT_SECRET ?? "dev-only-change-in-production-access-secret",
+    jwtRefreshSecret: process.env.JWT_REFRESH_SECRET ?? "dev-only-change-in-production-refresh-secret",
+    accessTokenTtlSeconds: Number.parseInt(process.env.ACCESS_TOKEN_TTL_SECONDS ?? "900", 10),
+    refreshTokenTtlSeconds: Number.parseInt(process.env.REFRESH_TOKEN_TTL_SECONDS ?? "604800", 10),
   };
 }

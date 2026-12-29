@@ -5,6 +5,8 @@ import type { ApiConfig } from "./config/env";
 import { errorHandler } from "./middleware/errorHandler";
 import { requestIdMiddleware } from "./middleware/requestId";
 import { requestLoggerMiddleware } from "./middleware/requestLogger";
+import { createAuthRouter } from "./routes/auth";
+import { createDomainRouter } from "./routes/domain";
 import { createHealthRouter } from "./routes/health";
 
 export interface AppOptions {
@@ -24,6 +26,8 @@ export function createApp({ config, isShuttingDown }: AppOptions): express.Appli
   app.use(requestLoggerMiddleware);
 
   app.use("/", createHealthRouter(config, isShuttingDown));
+  app.use("/api/v1/auth", createAuthRouter());
+  app.use("/api/v1", createDomainRouter());
 
   app.use((req, res) => {
     res.status(404).json({

@@ -1,5 +1,6 @@
 import { createApp } from "./app";
 import { loadConfig } from "./config/env";
+import { closePool } from "./db/pool";
 import { logger } from "./lib/logger";
 
 const config = loadConfig();
@@ -39,8 +40,17 @@ function shutdown(signal: NodeJS.Signals): void {
       logger.error("server_close_error", { error: err.message });
       process.exit(1);
     }
-    logger.info("server_stopped");
-    process.exit(0);
+    void closePool()
+      .then(() => {
+        logger.info("server_stopped");
+        process.exit(0);
+      })
+      .catch((poolErr) => {
+        logger.error("pool_close_error", {
+          error: poolErr instanceof Error ? poolErr.message : String(poolErr),
+        });
+        process.exit(1);
+      });
   });
 }
 

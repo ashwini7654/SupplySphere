@@ -18,6 +18,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY --from=builder /app/dist ./dist
+COPY src/db/migrations ./dist/db/migrations
 USER appuser
 
 EXPOSE 4000

@@ -49,6 +49,36 @@ export type SupplySphereDomain =
   | "planning"
   | "quality";
 
+export type UserRole =
+  | "procurement_officer"
+  | "supplier"
+  | "warehouse_operator"
+  | "production_planner"
+  | "quality_inspector"
+  | "finance_officer";
+
+export type ScopeType = "plant" | "warehouse" | "supplier";
+
+export interface UserScope {
+  scopeType: ScopeType;
+  scopeId: string;
+}
+
+export interface AuthenticatedUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  permissions: string[];
+  scopes: UserScope[];
+}
+
+export interface AuthTokenPair {
+  accessToken: string;
+  refreshToken: string;
+  expiresInSeconds: number;
+}
+
 export interface DomainEvent<TPayload = Record<string, unknown>> {
   eventId: string;
   eventType: string;
