@@ -42,10 +42,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-slate-50">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:flex lg:flex-col">
-        <div className="flex h-16 items-center border-b border-slate-200 px-6">
+        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-6">
           <Link href="/" className="text-lg font-bold tracking-tight text-slate-900">
             Supply<span className="text-sky-600">Sphere</span>
           </Link>
+          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
+            India
+          </span>
         </div>
         <nav className="flex-1 space-y-1 p-4" aria-label="Primary Navigation">
           {NAV_ITEMS.map((item) => {
@@ -128,7 +131,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Menu className="h-5 w-5" />
             </button>
             <span className="text-sm font-medium text-slate-500">
-              Operations &amp; Supply Chain Control Center
+              India Operations &amp; Supply Chain Control Center
+            </span>
+            <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600 md:inline-flex">
+              INR (₹) • IST
             </span>
           </div>
 

@@ -110,21 +110,61 @@ export default function ExecutiveDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Executive Operations Overview</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Real-time supply chain KPIs across procurement, inventory aging, production yield, and fulfillment.
-          </p>
+      <div className="relative overflow-hidden rounded-2xl bg-slate-900 text-white shadow-md">
+        <img
+          src="/images/india-hub-hero.svg"
+          alt="SupplySphere India Smart Manufacturing & Logistics Network"
+          className="h-56 w-full object-cover opacity-90 sm:h-64"
+        />
+        <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-slate-950/90 via-slate-900/45 to-transparent p-6 sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-amber-500/20 px-3 py-0.5 text-xs font-semibold text-amber-300 ring-1 ring-amber-400/30">
+                  India Manufacturing Network
+                </span>
+                <span className="rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
+                  Pune • Chennai • NCR
+                </span>
+              </div>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+                Executive Operations Overview
+              </h1>
+              <p className="mt-1 max-w-2xl text-sm text-slate-200">
+                Real-time supply chain KPIs across procurement, GST-ready inventory, production yield, and nationwide fulfillment.
+              </p>
+            </div>
+            {!isAuthenticated ? (
+              <Link
+                href="/login"
+                className="rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-400"
+              >
+                Sign in for Operator Workspaces
+              </Link>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/procurement"
+                  className="rounded-lg bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur hover:bg-white/20"
+                >
+                  Procurement
+                </Link>
+                <Link
+                  href="/warehouse"
+                  className="rounded-lg bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur hover:bg-white/20"
+                >
+                  Warehouse
+                </Link>
+                <Link
+                  href="/planning"
+                  className="rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-400"
+                >
+                  Run MRP
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
-        {!isAuthenticated && (
-          <Link
-            href="/login"
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700"
-          >
-            Sign in for Operator Workspaces
-          </Link>
-        )}
       </div>
 
       {firstError && <ErrorAlert error={firstError} />}
@@ -301,9 +341,19 @@ export default function ExecutiveDashboardPage() {
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-base font-semibold text-slate-900">Plant &amp; Work-Center Availability</h2>
-              <p className="mt-1 text-xs text-slate-500">{downtimeQ.data?.note}</p>
-              <div className="mt-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-semibold text-slate-900">Plant &amp; Freight Corridor Availability</h2>
+                <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-700">
+                  Delhivery • BlueDart • Safexpress
+                </span>
+              </div>
+              <img
+                src="/images/india-logistics.svg"
+                alt="India Freight & Distribution Network"
+                className="mt-3 h-36 w-full rounded-lg border border-slate-100 object-cover"
+              />
+              <p className="mt-2 text-xs text-slate-500">{downtimeQ.data?.note}</p>
+              <div className="mt-3 space-y-2.5">
                 {(downtimeQ.data?.work_centers ?? []).map((wc) => (
                   <div
                     key={wc.work_center_id}
