@@ -10,11 +10,14 @@ export function getPool(connectionString?: string): Pool {
     if (!connStr) {
       throw new Error("DATABASE_URL is not configured");
     }
+    const useSsl =
+      connStr.includes("sslmode=require") || connStr.includes("rds.amazonaws.com");
     poolInstance = new Pool({
       connectionString: connStr,
       max: Number.parseInt(process.env.PG_POOL_MAX ?? "10", 10),
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
+      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
   }
   return poolInstance;

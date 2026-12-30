@@ -44,7 +44,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       API_PORT: 4000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-supplysphere}:${POSTGRES_PASSWORD:-change_me_postgres_password}@postgres:5432/${POSTGRES_DB:-supplysphere}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-supplysphere}:${POSTGRES_PASSWORD:-change_me_postgres_password}@postgres:5432/${POSTGRES_DB:-supplysphere}}
       REDIS_URL: redis://redis:6379
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
     depends_on:
@@ -70,7 +70,7 @@ services:
     environment:
       PLANNING_ENVIRONMENT: ${NODE_ENV:-production}
       PLANNING_PORT: 8000
-      PLANNING_DATABASE_URL: postgresql://${POSTGRES_USER:-supplysphere}:${POSTGRES_PASSWORD:-change_me_postgres_password}@postgres:5432/${POSTGRES_DB:-supplysphere}
+      PLANNING_DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-supplysphere}:${POSTGRES_PASSWORD:-change_me_postgres_password}@postgres:5432/${POSTGRES_DB:-supplysphere}}
       PLANNING_REDIS_URL: redis://redis:6379
     depends_on:
       postgres:
@@ -95,6 +95,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       REDIS_URL: redis://redis:6379
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-supplysphere}:${POSTGRES_PASSWORD:-change_me_postgres_password}@postgres:5432/${POSTGRES_DB:-supplysphere}}
       WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-5}
     depends_on:
       postgres:

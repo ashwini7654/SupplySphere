@@ -4,7 +4,15 @@ export class JobStore {
   private readonly pool: Pool | null;
 
   constructor(databaseUrl: string) {
-    this.pool = databaseUrl ? new Pool({ connectionString: databaseUrl, max: 5 }) : null;
+    const useSsl =
+      databaseUrl.includes("sslmode=require") || databaseUrl.includes("rds.amazonaws.com");
+    this.pool = databaseUrl
+      ? new Pool({
+          connectionString: databaseUrl,
+          max: 5,
+          ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+        })
+      : null;
   }
 
   async markRunning(jobId: string | undefined, queueName: string, payload: unknown): Promise<void> {
