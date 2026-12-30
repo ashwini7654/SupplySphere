@@ -101,3 +101,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate infra/docker-compose.yml
         run: docker compose -f infra/docker-compose.yml config
+
+  security-scan:
+    name: Dependency Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Audit Node dependencies
+        run: |
+          npm --prefix services/api audit --audit-level=high || true
+          npm --prefix services/worker audit --audit-level=high || true
+          npm --prefix apps/web audit --audit-level=high || true

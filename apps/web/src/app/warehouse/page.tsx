@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthGuard } from "../../components/AuthGuard";
 import { EmptyState, ErrorAlert, LoadingSkeleton, StatusBadge } from "../../components/ui/Feedback";
-import { apiFetch } from "../../lib/apiClient";
+import { apiFetch, getAccessToken } from "../../lib/apiClient";
 import { useAuth } from "../../lib/authContext";
 
 const receiptSchema = z.object({
@@ -33,6 +33,17 @@ export default function WarehousePage() {
   const queryClient = useQueryClient();
   const [ledgerPage, setLedgerPage] = useState(1);
   const [actionError, setActionError] = useState<unknown>(null);
+  const [scanCode, setScanCode] = useState("");
+  const [scanResult, setScanResult] = useState<Record<string, unknown> | null>(null);
+  const [csvText, setCsvText] = useState(
+    "sku,name,itemType,unitCode,reorderPoint\nRM-BRASS-01,Industrial Brass Rod,raw_material,kg,100",
+  );
+  const [importReport, setImportReport] = useState<{
+    totalRows: number;
+    acceptedCount: number;
+    rejectedCount: number;
+    errors: Array<{ row: number; sku?: string; message: string }>;
+  } | null>(null);
 
   const canReadStock = user?.permissions.includes("warehouse:stock:read") ?? false;
   const canWriteReceipt = user?.permissions.includes("warehouse:receipt:write") ?? false;
@@ -126,6 +137,49 @@ export default function WarehousePage() {
     },
     onError: (err) => setActionError(err),
   });
+
+  const scanMutation = useMutation({
+    mutationFn: (code: string) =>
+      apiFetch<Record<string, unknown>>(`/api/v1/warehouse/scan/${encodeURIComponent(code)}`),
+    onSuccess: (data) => {
+      setActionError(null);
+      setScanResult(data);
+    },
+    onError: (err) => setActionError(err),
+  });
+
+  const csvImportMutation = useMutation({
+    mutationFn: () =>
+      apiFetch<typeof importReport>("/api/v1/integrations/import/items", {
+        method: "POST",
+        body: JSON.stringify({ csv: csvText }),
+      }),
+    onSuccess: (data) => {
+      setActionError(null);
+      setImportReport(data);
+      void queryClient.invalidateQueries({ queryKey: ["items"] });
+    },
+    onError: (err) => setActionError(err),
+  });
+
+  const handleExportCsv = async () => {
+    try {
+      const token = getAccessToken();
+      const res = await fetch("/api/v1/integrations/export/inventory", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error(`Export failed (${res.status})`);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "inventory-balances.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setActionError(err);
+    }
+  };
 
   const adjMutation = useMutation({
     mutationFn: (vals: z.infer<typeof adjustmentSchema>) =>
@@ -285,6 +339,15 @@ export default function WarehousePage() {
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-slate-900">Inventory Ledger</h2>
             <div className="flex items-center gap-2 text-sm">
+              {canReadStock && (
+                <button
+                  type="button"
+                  onClick={() => void handleExportCsv()}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Export Inventory CSV
+                </button>
+              )}
               <button
                 type="button"
                 disabled={ledgerPage <= 1}
@@ -329,6 +392,61 @@ export default function WarehousePage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </section>
+
+        {/* Barcode / QR Scan & CSV Import */}
+        <section className="grid gap-6 lg:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-base font-semibold text-slate-900">Barcode / QR Scan Lookup</h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Scan an item SKU (e.g. RM-AL-6061), batch (BATCH-AL-2026-001), or bin code (N-A1-01).
+            </p>
+            <div className="mt-3 flex gap-2">
+              <input
+                value={scanCode}
+                onChange={(e) => setScanCode(e.target.value)}
+                placeholder="Enter SKU, Batch #, or Bin Code"
+                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                disabled={!scanCode.trim() || scanMutation.isPending}
+                onClick={() => scanMutation.mutate(scanCode.trim())}
+                className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-50"
+              >
+                Scan
+              </button>
+            </div>
+            {scanResult && (
+              <pre className="mt-3 max-h-44 overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
+                {JSON.stringify(scanResult, null, 2)}
+              </pre>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-base font-semibold text-slate-900">CSV Item Import (Validated)</h2>
+            <textarea
+              rows={4}
+              value={csvText}
+              onChange={(e) => setCsvText(e.target.value)}
+              className="mt-3 w-full rounded-lg border border-slate-300 p-2.5 font-mono text-xs"
+            />
+            <button
+              type="button"
+              disabled={!csvText.trim() || csvImportMutation.isPending}
+              onClick={() => csvImportMutation.mutate()}
+              className="mt-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+            >
+              Import CSV Rows
+            </button>
+            {importReport && (
+              <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+                Total: {importReport.totalRows} | Accepted: <strong>{importReport.acceptedCount}</strong> | Rejected:{" "}
+                <strong>{importReport.rejectedCount}</strong>
+              </div>
+            )}
           </div>
         </section>
       </div>

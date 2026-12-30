@@ -29,6 +29,13 @@ paths:
           description: Service is ready
         "503":
           description: Service unavailable
+  /metrics:
+    get:
+      summary: Prometheus-compatible observability metrics
+      security: []
+      responses:
+        "200":
+          description: Metrics in text/plain exposition format
   /api/v1/auth/register:
     post:
       summary: Register a new user account
@@ -338,6 +345,62 @@ paths:
           description: Dispatch recorded
         "409":
           $ref: "#/components/responses/ConflictError"
+  /api/v1/dispatches/{id}/label:
+    post:
+      summary: Generate sandbox carrier tracking number and shipping label
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Carrier label generated
+  /api/v1/warehouse/scan/{code}:
+    get:
+      summary: Resolve item SKU, batch number, or bin code via barcode/QR scan
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Resolved item, batch, or bin details
+        "404":
+          description: Scan code not found
+  /api/v1/webhooks/supplier:
+    post:
+      summary: Receive HMAC-SHA256 signed supplier PO acknowledgement or ETA update
+      security: []
+      responses:
+        "200":
+          description: Webhook processed or deduplicated
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+  /api/v1/integrations/import/items:
+    post:
+      summary: Validate and import items from CSV with row-level error report
+      responses:
+        "200":
+          description: Import summary with accepted/rejected counts and row errors
+  /api/v1/integrations/export/inventory:
+    get:
+      summary: Export current inventory balances as CSV
+      responses:
+        "200":
+          description: CSV file stream
+  /api/v1/jobs:
+    get:
+      summary: List background integration jobs
+      responses:
+        "200":
+          description: Paginated integration jobs
+  /api/v1/jobs/{id}/retry:
+    post:
+      summary: Idempotently retry a failed or dead-letter integration job
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Job reset to pending
 components:
   securitySchemes:
     BearerAuth:

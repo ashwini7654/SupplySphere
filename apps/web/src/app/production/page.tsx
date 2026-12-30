@@ -39,6 +39,11 @@ export default function ProductionPage() {
   const [outputBatch, setOutputBatch] = useState<string>("");
   const [outputQty, setOutputQty] = useState<number>(1);
 
+  const [newWoNumber, setNewWoNumber] = useState("");
+  const [newWoBomId, setNewWoBomId] = useState("");
+  const [newWoWarehouseId, setNewWoWarehouseId] = useState("");
+  const [newWoQty, setNewWoQty] = useState(5);
+
   const bomsQ = useQuery({
     queryKey: ["boms"],
     queryFn: () => apiFetch<{ items: BomItem[] }>("/api/v1/boms"),
@@ -52,6 +57,36 @@ export default function ProductionPage() {
   const binsQ = useQuery({
     queryKey: ["bins"],
     queryFn: () => apiFetch<{ items: Array<{ id: string; code: string }> }>("/api/v1/bins"),
+  });
+
+  const warehousesQ = useQuery({
+    queryKey: ["warehouses"],
+    queryFn: () => apiFetch<{ items: Array<{ id: string; code: string; name: string }> }>("/api/v1/warehouses"),
+  });
+
+  const createWoMutation = useMutation({
+    mutationFn: () => {
+      const bom = (bomsQ.data?.items ?? []).find((b) => b.id === newWoBomId);
+      if (!bom || !bom.activeVersionId) {
+        throw new Error("Select a BOM with an active version");
+      }
+      return apiFetch("/api/v1/work-orders", {
+        method: "POST",
+        body: JSON.stringify({
+          woNumber: newWoNumber,
+          itemId: bom.itemId,
+          bomVersionId: bom.activeVersionId,
+          warehouseId: newWoWarehouseId,
+          plannedQty: newWoQty,
+        }),
+      });
+    },
+    onSuccess: () => {
+      setActionError(null);
+      setNewWoNumber("");
+      void queryClient.invalidateQueries({ queryKey: ["work-orders"] });
+    },
+    onError: (err) => setActionError(err),
   });
 
   const explodeMutation = useMutation({
@@ -180,6 +215,60 @@ export default function ProductionPage() {
         </section>
 
         {/* Work Orders Workflow */}
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-slate-900">Create Work Order</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-4">
+            <input
+              value={newWoNumber}
+              onChange={(e) => setNewWoNumber(e.target.value)}
+              placeholder="WO # (e.g. WO-2026-101)"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+            <select
+              value={newWoBomId}
+              onChange={(e) => setNewWoBomId(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            >
+              <option value="">Select BOM / Item</option>
+              {(bomsQ.data?.items ?? []).map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.code} ({b.itemSku})
+                </option>
+              ))}
+            </select>
+            <select
+              value={newWoWarehouseId}
+              onChange={(e) => setNewWoWarehouseId(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            >
+              <option value="">Select Plant / Warehouse</option>
+              {(warehousesQ.data?.items ?? []).map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.code} - {w.name}
+                </option>
+              ))}
+            </select>
+            <div className="flex gap-2">
+              <input
+                type="number"
+                min={1}
+                value={newWoQty}
+                onChange={(e) => setNewWoQty(Number(e.target.value))}
+                className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                disabled={!newWoNumber || !newWoBomId || !newWoWarehouseId || createWoMutation.isPending}
+                onClick={() => createWoMutation.mutate()}
+                className="flex-1 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              >
+                Create WO
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Work Orders Table */}
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-base font-semibold text-slate-900">Work Orders</h2>
           {workOrdersQ.isLoading ? (

@@ -179,4 +179,19 @@ erDiagram
         uuid batch_id FK
         string status
     }
+
+    INTEGRATION_JOBS {
+        uuid id PK
+        string queue_name
+        string job_key UK
+        string status
+        int attempts
+    }
+
+    WEBHOOK_EVENTS {
+        uuid id PK
+        string event_id UK
+        string source
+        string event_type
+    }
 ```

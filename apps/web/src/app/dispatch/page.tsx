@@ -77,6 +77,24 @@ export default function DispatchPage() {
     onError: (err) => setActionError(err),
   });
 
+  const [lastLabel, setLastLabel] = useState<{ carrier: string; trackingNumber: string } | null>(null);
+  const labelMutation = useMutation({
+    mutationFn: (dispatchId: string) =>
+      apiFetch<{ label: { carrier: string; trackingNumber: string } }>(
+        `/api/v1/dispatches/${dispatchId}/label`,
+        {
+          method: "POST",
+          body: JSON.stringify({ carrier: "DELHIVERY", serviceLevel: "GROUND" }),
+        },
+      ),
+    onSuccess: (data) => {
+      setActionError(null);
+      setLastLabel(data.label);
+      void queryClient.invalidateQueries({ queryKey: ["dispatches"] });
+    },
+    onError: (err) => setActionError(err),
+  });
+
   return (
     <AuthGuard>
       <div className="space-y-6">
@@ -88,6 +106,11 @@ export default function DispatchPage() {
         </div>
 
         {actionError !== null && <ErrorAlert error={actionError} />}
+        {lastLabel && (
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+            Carrier Label Generated ({lastLabel.carrier}): <strong>{lastLabel.trackingNumber}</strong>
+          </div>
+        )}
 
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-base font-semibold text-slate-900">Create Dispatch</h2>
@@ -146,6 +169,7 @@ export default function DispatchPage() {
                     <th className="py-2">Qty</th>
                     <th className="py-2">Destination</th>
                     <th className="py-2">Status</th>
+                    <th className="py-2 text-right">Carrier Label</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -155,6 +179,16 @@ export default function DispatchPage() {
                       <td className="py-2.5 text-slate-600">{d.dispatchedQty}</td>
                       <td className="py-2.5 text-slate-600">{d.destination}</td>
                       <td className="py-2.5"><StatusBadge status={d.status} /></td>
+                      <td className="py-2.5 text-right">
+                        <button
+                          type="button"
+                          disabled={d.status === "cancelled" || labelMutation.isPending}
+                          onClick={() => labelMutation.mutate(d.id)}
+                          className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                        >
+                          Generate Label
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
