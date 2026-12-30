@@ -1,0 +1,108 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: supplysphere-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - supplysphere_redis_data:/data
+    networks:
+      - supplysphere_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../services/api
+      dockerfile: Dockerfile
+    container_name: supplysphere-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4004:4000"
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set}
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET must be set}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://supplysphere.ashx.site}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - supplysphere_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  planning:
+    build:
+      context: ../services/planning
+      dockerfile: Dockerfile
+    container_name: supplysphere-planning
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8004:8000"
+    environment:
+      PLANNING_ENVIRONMENT: production
+      PLANNING_PORT: 8000
+      PLANNING_DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set}
+      PLANNING_REDIS_URL: redis://redis:6379
+    networks:
+      - supplysphere_net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: ../services/worker
+      dockerfile: Dockerfile
+    container_name: supplysphere-worker
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set}
+      PLANNING_URL: http://planning:8000
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-5}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - supplysphere_net
+
+  web:
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+    container_name: supplysphere-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3004:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: /api
+    depends_on:
+      api:
+        condition: service_healthy
+      planning:
+        condition: service_healthy
+    networks:
+      - supplysphere_net
+
+volumes:
+  supplysphere_redis_data:
+
+networks:
+  supplysphere_net:
+    driver: bridge

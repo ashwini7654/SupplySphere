@@ -1,4 +1,4 @@
-name: SupplySphere CI
+name: SupplySphere CI/CD
 
 on:
   pull_request:
@@ -7,8 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  build-node-services:
-    name: Build Shared, API, Worker & Web
+  ci-node:
+    name: CI - Build & Test Node Services
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,8 +42,8 @@ jobs:
           npm test
           npm run build
 
-  test-planning:
-    name: Python Planning Service (pytest)
+  ci-planning:
+    name: CI - Python Planning Service (pytest)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,8 +59,8 @@ jobs:
           pip install -r requirements.txt
           python -m pytest -v
 
-  test-api-postgres:
-    name: API Integration Tests (PostgreSQL 16)
+  ci-api-postgres:
+    name: CI - API Integration Tests (PostgreSQL 16)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -94,24 +94,40 @@ jobs:
           npm run seed
           npm test
 
-  validate-compose:
-    name: Validate Docker Compose
+  ci-validate-infra:
+    name: CI - Validate Docker Compose & Security Audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate infra/docker-compose.yml
-        run: docker compose -f infra/docker-compose.yml config
-
-  security-scan:
-    name: Dependency Security Audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+      - name: Validate Compose configs
+        run: |
+          docker compose -f infra/docker-compose.yml config >/dev/null
+          docker compose -f infra/docker-compose.server.yml config >/dev/null
       - name: Audit Node dependencies
         run: |
           npm --prefix services/api audit --audit-level=high || true
           npm --prefix services/worker audit --audit-level=high || true
           npm --prefix apps/web audit --audit-level=high || true
+
+  cd-deploy:
+    name: CD - Deploy to EC2 Production Server
+    needs: [ci-node, ci-planning, ci-api-postgres, ci-validate-infra]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy SupplySphere via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd /opt/apps/supplysphere
+            git fetch origin main
+            git reset --hard origin/main
+            docker compose -f infra/docker-compose.server.yml --env-file .env up --build -d --wait
+            docker exec supplysphere-api node dist/db/migrate.js
+            curl -sf http://127.0.0.1:4004/health >/dev/null
+            curl -sf http://127.0.0.1:8004/health >/dev/null
+            echo "SupplySphere CD deployment completed successfully."
