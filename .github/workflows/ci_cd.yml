@@ -102,7 +102,7 @@ jobs:
       - name: Validate Compose configs
         run: |
           docker compose -f infra/docker-compose.yml config >/dev/null
-          docker compose -f infra/docker-compose.server.yml config >/dev/null
+          docker compose -f infra/docker-compose.server.yml --env-file .env.example config >/dev/null
       - name: Audit Node dependencies
         run: |
           npm --prefix services/api audit --audit-level=high || true
