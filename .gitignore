@@ -30,3 +30,5 @@ Thumbs.db
 .idea/
 
 15-supplysphere.docx
+#ssh_key
+All-In-one.pem
