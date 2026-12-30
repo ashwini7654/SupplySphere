@@ -122,7 +122,7 @@ export default function DispatchPage() {
                 <option key={u.id} value={u.id}>{u.code}</option>
               ))}
             </select>
-            <input {...form.register("destination")} placeholder="Destination" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input {...form.register("destination")} placeholder="Destination (e.g. Bhiwandi Logistics Park, Mumbai)" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
             <div className="lg:col-span-4">
               <button type="submit" disabled={dispatchMutation.isPending} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700">
                 Ship Dispatch

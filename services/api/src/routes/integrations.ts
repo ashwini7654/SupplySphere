@@ -17,7 +17,9 @@ const supplierWebhookSchema = z.object({
 });
 
 const generateLabelSchema = z.object({
-  carrier: z.enum(["FEDEX", "UPS", "DHL", "FREIGHT_CORE"]).default("FEDEX"),
+  carrier: z
+    .enum(["DELHIVERY", "BLUEDART", "SAFEXPRESS", "TCI_FREIGHT", "FEDEX", "UPS", "DHL", "FREIGHT_CORE"])
+    .default("DELHIVERY"),
   serviceLevel: z.enum(["GROUND", "PRIORITY", "FREIGHT"]).default("GROUND"),
 });
 

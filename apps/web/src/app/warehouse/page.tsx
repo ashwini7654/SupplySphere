@@ -8,6 +8,7 @@ import { z } from "zod";
 import { AuthGuard } from "../../components/AuthGuard";
 import { EmptyState, ErrorAlert, LoadingSkeleton, StatusBadge } from "../../components/ui/Feedback";
 import { apiFetch } from "../../lib/apiClient";
+import { useAuth } from "../../lib/authContext";
 
 const receiptSchema = z.object({
   receiptNumber: z.string().min(3),
@@ -28,9 +29,14 @@ const adjustmentSchema = z.object({
 });
 
 export default function WarehousePage() {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [ledgerPage, setLedgerPage] = useState(1);
   const [actionError, setActionError] = useState<unknown>(null);
+
+  const canReadStock = user?.permissions.includes("warehouse:stock:read") ?? false;
+  const canWriteReceipt = user?.permissions.includes("warehouse:receipt:write") ?? false;
+  const canAdjustStock = user?.permissions.includes("warehouse:stock:adjust") ?? false;
 
   const warehousesQ = useQuery({
     queryKey: ["warehouses"],
@@ -44,6 +50,7 @@ export default function WarehousePage() {
 
   const balancesQ = useQuery({
     queryKey: ["inventory-balances"],
+    enabled: canReadStock,
     queryFn: () =>
       apiFetch<{
         items: Array<{
@@ -60,6 +67,7 @@ export default function WarehousePage() {
 
   const ledgerQ = useQuery({
     queryKey: ["inventory-ledger", ledgerPage],
+    enabled: canReadStock,
     queryFn: () =>
       apiFetch<{
         items: Array<{

@@ -66,17 +66,17 @@ const ROLE_DEFINITIONS: Array<{ name: string; description: string; permissions: 
 export const SEED_USERS = [
   {
     email: "procurement@supplysphere.io",
-    fullName: "Elena Vance",
+    fullName: "Ananya Deshmukh",
     role: "procurement_officer",
   },
   {
     email: "supplier@apexmetals.io",
-    fullName: "Marcus Sterling",
+    fullName: "Vikramaditya Rao",
     role: "supplier",
   },
   {
     email: "warehouse@supplysphere.io",
-    fullName: "Devon Brooks",
+    fullName: "Rohan Kulkarni",
     role: "warehouse_operator",
   },
   {
@@ -86,12 +86,12 @@ export const SEED_USERS = [
   },
   {
     email: "quality@supplysphere.io",
-    fullName: "Lucas Chen",
+    fullName: "Siddharth Iyer",
     role: "quality_inspector",
   },
   {
     email: "finance@supplysphere.io",
-    fullName: "Claire Moreau",
+    fullName: "Meera Krishnan",
     role: "finance_officer",
   },
 ] as const;
@@ -139,19 +139,19 @@ export async function runSeed(pool: Pool = getPool()): Promise<void> {
       }
     }
 
-    // 2. Warehouses & Bins
+    // 2. Warehouses & Bins (India Industrial Hubs)
     const whNorthRes = await client.query<{ id: string }>(
       `INSERT INTO warehouse.warehouses (code, name, location)
-       VALUES ('WH-NORTH', 'North Plant Distribution Center', 'Chicago, IL')
-       ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name
+       VALUES ('WH-NORTH', 'Chakan Manufacturing & Distribution Hub', 'Pune, Maharashtra')
+       ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, location = EXCLUDED.location
        RETURNING id`,
     );
     const whNorthId = whNorthRes.rows[0].id;
 
     const whSouthRes = await client.query<{ id: string }>(
       `INSERT INTO warehouse.warehouses (code, name, location)
-       VALUES ('WH-SOUTH', 'South Assembly Hub', 'Austin, TX')
-       ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name
+       VALUES ('WH-SOUTH', 'Sriperumbudur Assembly Hub', 'Chennai, Tamil Nadu')
+       ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, location = EXCLUDED.location
        RETURNING id`,
     );
     const whSouthId = whSouthRes.rows[0].id;
@@ -292,12 +292,12 @@ export async function runSeed(pool: Pool = getPool()): Promise<void> {
       ],
     );
 
-    // 6. Suppliers
+    // 6. Suppliers (India Industrial Suppliers)
     const supApexId = (
       await client.query<{ id: string }>(
         `INSERT INTO procurement.suppliers (code, name, contact_email, status)
-         VALUES ('SUP-APEX', 'Apex Metals & Alloys', 'orders@apexmetals.io', 'active')
-         ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name
+         VALUES ('SUP-APEX', 'Bharat Forge & Alloys Pvt Ltd', 'orders@bharatalloys.in', 'active')
+         ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, contact_email = EXCLUDED.contact_email
          RETURNING id`,
       )
     ).rows[0].id;
@@ -305,8 +305,8 @@ export async function runSeed(pool: Pool = getPool()): Promise<void> {
     const supTitanId = (
       await client.query<{ id: string }>(
         `INSERT INTO procurement.suppliers (code, name, contact_email, status)
-         VALUES ('SUP-TITAN', 'Titan Industrial Conductors', 'sales@titanconductors.io', 'active')
-         ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name
+         VALUES ('SUP-TITAN', 'Hindalco Conductors & Wires Ltd', 'sales@hindalcowires.in', 'active')
+         ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, contact_email = EXCLUDED.contact_email
          RETURNING id`,
       )
     ).rows[0].id;
@@ -341,30 +341,30 @@ export async function runSeed(pool: Pool = getPool()): Promise<void> {
       [userIds.get("warehouse_operator"), whNorthId],
     );
 
-    // Approval limits
+    // Approval limits (INR)
     await client.query(
       `INSERT INTO auth.approval_limits (role_id, resource_type, max_amount, currency)
-       VALUES ($1, 'purchase_order', 50000.0000, 'USD')
+       VALUES ($1, 'purchase_order', 50000.0000, 'INR')
        ON CONFLICT (role_id, resource_type) WHERE role_id IS NOT NULL AND user_id IS NULL
-       DO UPDATE SET max_amount = EXCLUDED.max_amount`,
+       DO UPDATE SET max_amount = EXCLUDED.max_amount, currency = EXCLUDED.currency`,
       [roleIds.get("finance_officer")],
     );
 
     await client.query(
       `INSERT INTO auth.approval_limits (role_id, resource_type, max_amount, currency)
-       VALUES ($1, 'purchase_order', 10000.0000, 'USD')
+       VALUES ($1, 'purchase_order', 10000.0000, 'INR')
        ON CONFLICT (role_id, resource_type) WHERE role_id IS NOT NULL AND user_id IS NULL
-       DO UPDATE SET max_amount = EXCLUDED.max_amount`,
+       DO UPDATE SET max_amount = EXCLUDED.max_amount, currency = EXCLUDED.currency`,
       [roleIds.get("procurement_officer")],
     );
 
-    // 8. Sample Purchase Orders
+    // 8. Sample Purchase Orders (INR)
     const po1Id = (
       await client.query<{ id: string }>(
         `INSERT INTO procurement.purchase_orders
            (po_number, supplier_id, warehouse_id, status, total_amount, currency, created_by)
-         VALUES ('PO-2026-0001', $1, $2, 'received', 12500.0000, 'USD', $3)
-         ON CONFLICT (po_number) DO UPDATE SET status = EXCLUDED.status
+         VALUES ('PO-2026-0001', $1, $2, 'received', 12500.0000, 'INR', $3)
+         ON CONFLICT (po_number) DO UPDATE SET status = EXCLUDED.status, currency = EXCLUDED.currency
          RETURNING id`,
         [supApexId, whNorthId, userIds.get("procurement_officer")],
       )
@@ -374,8 +374,8 @@ export async function runSeed(pool: Pool = getPool()): Promise<void> {
       await client.query<{ id: string }>(
         `INSERT INTO procurement.purchase_orders
            (po_number, supplier_id, warehouse_id, status, total_amount, currency, created_by)
-         VALUES ('PO-2026-0002', $1, $2, 'pending_approval', 32000.0000, 'USD', $3)
-         ON CONFLICT (po_number) DO UPDATE SET status = EXCLUDED.status
+         VALUES ('PO-2026-0002', $1, $2, 'pending_approval', 32000.0000, 'INR', $3)
+         ON CONFLICT (po_number) DO UPDATE SET status = EXCLUDED.status, currency = EXCLUDED.currency
          RETURNING id`,
         [supTitanId, whSouthId, userIds.get("procurement_officer")],
       )

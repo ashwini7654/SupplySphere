@@ -26,7 +26,7 @@ const createPoSchema = z.object({
   poNumber: z.string().min(3).max(64),
   supplierId: z.string().uuid(),
   warehouseId: z.string().uuid(),
-  currency: z.string().length(3).default("USD"),
+  currency: z.string().length(3).default("INR"),
   expectedAt: z.string().datetime().optional(),
   lines: z
     .array(

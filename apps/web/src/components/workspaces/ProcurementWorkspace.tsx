@@ -124,9 +124,9 @@ export function ProcurementWorkspace() {
   const canApprove = user?.role === "procurement_officer" || user?.role === "finance_officer";
   const approvalLimitHint =
     user?.role === "procurement_officer"
-      ? "Approval limit: $10,000 USD"
+      ? "Approval limit: ₹10,000 INR"
       : user?.role === "finance_officer"
-        ? "Approval limit: $50,000 USD"
+        ? "Approval limit: ₹50,000 INR"
         : "Approval restricted to Procurement/Finance Officers";
 
   return (
@@ -247,7 +247,7 @@ export function ProcurementWorkspace() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">Unit Price (USD)</label>
+              <label className="block text-xs font-medium text-slate-700">Unit Price (INR)</label>
               <input
                 type="number"
                 step="0.01"
@@ -300,7 +300,7 @@ export function ProcurementWorkspace() {
                   <tr key={po.id}>
                     <td className="py-3 font-medium text-slate-900">{po.poNumber}</td>
                     <td className="py-3 text-slate-600">
-                      {po.currency} {po.totalAmount.toLocaleString()}
+                      {po.currency} {po.totalAmount.toLocaleString("en-IN")}
                     </td>
                     <td className="py-3">
                       <StatusBadge status={po.status} />

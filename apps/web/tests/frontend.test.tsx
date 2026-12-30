@@ -119,7 +119,7 @@ describe("SupplySphere Frontend Component Tests", () => {
     });
 
     renderWithQuery(<ProcurementWorkspace />);
-    expect(screen.getByText(/approval limit: \$50,000 usd/i)).toBeInTheDocument();
+    expect(screen.getByText(/approval limit: ₹50,000 inr/i)).toBeInTheDocument();
     const financeApproveBtn = await screen.findByRole("button", { name: /approve/i });
     expect(financeApproveBtn).toBeEnabled();
   });
