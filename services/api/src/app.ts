@@ -8,7 +8,9 @@ import { requestLoggerMiddleware } from "./middleware/requestLogger";
 import { createAuthRouter } from "./routes/auth";
 import { createBomRouter } from "./routes/boms";
 import { createHealthRouter } from "./routes/health";
+import { createIntegrationsRouter } from "./routes/integrations";
 import { createInventoryRouter } from "./routes/inventory";
+import { createJobsRouter } from "./routes/jobs";
 import { createMasterDataRouter } from "./routes/masterData";
 import { createProcurementRouter } from "./routes/procurement";
 import { createQualityAndDispatchRouter } from "./routes/qualityAndDispatch";
@@ -38,6 +40,8 @@ export function createApp({ config, isShuttingDown }: AppOptions): express.Appli
   app.use("/api/v1", createBomRouter());
   app.use("/api/v1", createWorkOrderRouter());
   app.use("/api/v1", createQualityAndDispatchRouter());
+  app.use("/api/v1", createJobsRouter());
+  app.use("/api/v1", createIntegrationsRouter());
 
   app.use((req, res) => {
     res.status(404).json({
