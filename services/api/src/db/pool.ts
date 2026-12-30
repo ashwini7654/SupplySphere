@@ -12,8 +12,11 @@ export function getPool(connectionString?: string): Pool {
     }
     const useSsl =
       connStr.includes("sslmode=require") || connStr.includes("rds.amazonaws.com");
+    const sanitizedConnStr = useSsl
+      ? connStr.replace(/([?&])sslmode=[^&]*&?/g, "$1").replace(/[?&]$/, "")
+      : connStr;
     poolInstance = new Pool({
-      connectionString: connStr,
+      connectionString: sanitizedConnStr,
       max: Number.parseInt(process.env.PG_POOL_MAX ?? "10", 10),
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,

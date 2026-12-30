@@ -6,9 +6,12 @@ export class JobStore {
   constructor(databaseUrl: string) {
     const useSsl =
       databaseUrl.includes("sslmode=require") || databaseUrl.includes("rds.amazonaws.com");
+    const sanitizedUrl = useSsl
+      ? databaseUrl.replace(/([?&])sslmode=[^&]*&?/g, "$1").replace(/[?&]$/, "")
+      : databaseUrl;
     this.pool = databaseUrl
       ? new Pool({
-          connectionString: databaseUrl,
+          connectionString: sanitizedUrl,
           max: 5,
           ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
         })
