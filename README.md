@@ -2,83 +2,86 @@
 
 SupplySphere is a full-stack procurement, warehouse management, production planning, and quality management platform.
 
+## Architecture Overview
+
+- **`apps/web`** — Next.js App Router (TypeScript, Tailwind CSS, TanStack Query, React Hook Form + Zod) operations UI and executive dashboard
+- **`services/api`** — Express.js + TypeScript core domain API owning `auth`, `procurement`, `warehouse`, `quality`, and `integrations` schemas
+- **`services/planning`** — Python 3 + FastAPI + Pydantic MRP calculation, demand forecasting, capacity checking, and read-only PostgreSQL analytics service
+- **`services/worker`** — Node.js + BullMQ background worker processing `csv-import`, `webhook-delivery`, and `mrp-recalc` queues with exponential backoff retries
+- **`packages/shared`** — Shared TypeScript types and OpenAPI 3.1 contract (`openapi/supplysphere-v1.yaml`)
+- **`infra/`** — Local & production Docker Compose stacks, Nginx HTTP/TLS reverse proxy, PostgreSQL init scripts, and backup/restore scripts
+- **`docs/`** — Architecture, ER diagram, data flow, deployment guide, incident runbooks, and Postman collection
+
+## Feature Matrix
+
+| Capability | Implementation Mode | Details |
+| --- | --- | --- |
+| Identity, RBAC & Scoping | Live (PostgreSQL + JWT + bcrypt) | 6 roles, `user_scopes`, `approval_limits`, refresh token rotation, immutable `audit_logs` |
+| Procurement & Goods Receipts | Live (PostgreSQL) | PO lifecycle, approval limits, idempotent receiving, batch creation |
+| Inventory Ledger & Traceability | Live (PostgreSQL) | Append-only `inventory_ledger`, `SELECT ... FOR UPDATE` reservations, barcode/QR scan, CSV import/export |
+| Production & Quality Gate | Live (PostgreSQL) | Multi-level BOM explosion, transactional work orders, quarantine hold, QC release/reject, dispatch gate |
+| MRP, Forecasting & Analytics | Live (FastAPI + Read-Only PG) | MRP net requirements, moving/weighted forecasts, capacity checks, supplier/aging/yield/fulfillment analytics |
+| Supplier Webhooks & Carrier Labels | Sandbox / Mocked | HMAC-SHA256 signed webhooks with deduplication; mock carrier tracking & label payloads |
+| Machine Downtime Telemetry | Derived / Baseline Estimate | Derived from active work-center schedules and weekly maintenance baselines |
+
 ## Prerequisites
 
 - **Docker** & **Docker Compose** (v2+)
-- **Node.js** 22+ and **npm** 10+ (for local TypeScript development)
-- **Python** 3.12+ and **pip** (for local `services/planning` development)
+- **Node.js** 22+ and **npm** 10+
+- **Python** 3.12+ and **pip**
 
-## Repository Structure
+## Quickstart
 
-```text
-.
-├── apps/
-│   └── web/            # Next.js App Router frontend (TypeScript, Tailwind CSS)
-├── services/
-│   ├── api/            # Express.js core domain API (TypeScript)
-│   ├── planning/       # FastAPI + Pydantic production planning service (Python 3)
-│   └── worker/         # BullMQ background job worker (Node.js)
-├── packages/
-│   └── shared/         # Shared TypeScript types and OpenAPI contracts
-├── infra/
-│   ├── docker-compose.yml
-│   ├── nginx/          # Reverse proxy configuration
-│   └── postgres/       # Database initialization scripts
-└── docs/               # Architecture, ER diagrams, and data-flow documentation
-```
-
-## Local Setup
-
-1. Copy the environment template:
+1. Copy `.env.example` to `.env` and update placeholder secrets:
    ```bash
    cp .env.example .env
    ```
-2. Update placeholder passwords in `.env` for your local environment.
-
-## Docker Compose Stack
-
-Validate the Compose configuration:
-
-```bash
-docker compose -f infra/docker-compose.yml config
-```
-
-Build and start all services:
-
-```bash
-docker compose -f infra/docker-compose.yml --env-file .env up --build -d
-```
-
-Stop the stack:
-
-```bash
-docker compose -f infra/docker-compose.yml down
-```
-
-To remove persistent volumes as well:
-
-```bash
-docker compose -f infra/docker-compose.yml down -v
-```
+2. Validate and start the local stack:
+   ```bash
+   docker compose -f infra/docker-compose.yml config
+   docker compose -f infra/docker-compose.yml --env-file .env up --build -d
+   ```
+3. Run database migrations and seed data:
+   ```bash
+   cd services/api && npm run migrate && npm run seed
+   ```
 
 ## Service Ports & Routing
 
-PostgreSQL and Redis remain internal to the `supplysphere_internal` Docker network and are not exposed on host ports.
+PostgreSQL and Redis are internal to the Docker network and are not exposed on host ports.
 
-| Service | Internal Port | Public Route (via Nginx `:80`) | Health / Readiness Endpoints |
+| Service | Internal Port | Public Route (via Nginx `:80`) | Observability |
 | --- | --- | --- | --- |
-| `nginx` | `80` | `http://localhost` | Proxies all public traffic |
+| `nginx` | `80` / `443` | `http://localhost` | TLS termination in `nginx.prod.conf` |
 | `web` | `3000` | `/` | `/api/health` |
-| `api` | `4000` | `/api/*` | `/health`, `/ready` |
-| `planning` | `8000` | `/planning/*` | `/health`, `/ready` |
-| `worker` | — | Internal only | Connected to Redis |
+| `api` | `4000` | `/api/*` | `/health`, `/ready`, `/metrics` |
+| `planning` | `8000` | `/planning/*` | `/health`, `/ready`, `/metrics` |
+| `worker` | — | Internal only | BullMQ + `integrations.integration_jobs` |
 | `postgres` | `5432` | Internal only | `pg_isready` |
 | `redis` | `6379` | Internal only | `redis-cli ping` |
 
-## Service Ownership Boundaries
+## Test & Verification Commands
 
-- **`apps/web`**: Operations UI, navigation, and client workflows; delegates all business logic to `api` and `planning`.
-- **`services/api`**: Owns `procurement`, `warehouse`, and `quality` schemas; enforces authentication, validation, and request tracing (`x-request-id`).
-- **`services/planning`**: Owns the `planning` schema; executes MRP calculations, BOM explosions, and capacity scheduling.
-- **`services/worker`**: Processes asynchronous background jobs from Redis/BullMQ queues (`procurement-sync`, `inventory-reconcile`, `mrp-planning`, `quality-notifications`).
-- **`packages/shared`**: Single source of truth for cross-service TypeScript types and OpenAPI contracts.
+```bash
+# Docker Compose validation
+docker compose -f infra/docker-compose.yml config
+
+# Node builds & frontend checks
+cd packages/shared && npm run build
+cd services/worker && npm run build
+cd apps/web && npm run typecheck && npm test && npm run build
+
+# API build & integration tests (requires PostgreSQL DATABASE_URL)
+cd services/api && npm run build && npm run migrate && npm run seed && npm test
+
+# Python planning & analytics tests
+cd services/planning && python -m pytest -v
+```
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [ER Diagram](docs/er-diagram.md)
+- [Data Flow](docs/data-flow.md)
+- [Production Deployment Guide](docs/deployment.md)
+- [Incident Response Runbooks](docs/incident-runbooks.md)
