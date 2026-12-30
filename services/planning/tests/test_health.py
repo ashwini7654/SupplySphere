@@ -22,3 +22,9 @@ def test_ready_endpoint() -> None:
     assert body["ready"] is True
     assert body["service"] == "supplysphere-planning"
     assert len(body["checks"]) >= 1
+
+
+def test_metrics_endpoint() -> None:
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "supplysphere_planning_http_requests_total" in response.text

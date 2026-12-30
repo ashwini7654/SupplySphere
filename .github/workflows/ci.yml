@@ -1,0 +1,103 @@
+name: SupplySphere CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build-node-services:
+    name: Build Shared, API, Worker & Web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build packages/shared
+        working-directory: packages/shared
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build services/api
+        working-directory: services/api
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build services/worker
+        working-directory: services/worker
+        run: |
+          npm ci
+          npm run build
+
+      - name: Typecheck, test, and build apps/web
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+
+  test-planning:
+    name: Python Planning Service (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and run pytest
+        working-directory: services/planning
+        env:
+          PYTHONPATH: .
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -v
+
+  test-api-postgres:
+    name: API Integration Tests (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: supplysphere
+          POSTGRES_USER: supplysphere
+          POSTGRES_PASSWORD: supplysphere_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U supplysphere -d supplysphere"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Migrate, seed, and test services/api
+        working-directory: services/api
+        env:
+          DATABASE_URL: postgresql://supplysphere:supplysphere_ci_password@localhost:5432/supplysphere
+          JWT_SECRET: ci-test-access-secret-value
+          JWT_REFRESH_SECRET: ci-test-refresh-secret-value
+        run: |
+          npm ci
+          npm run migrate
+          npm run seed
+          npm test
+
+  validate-compose:
+    name: Validate Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate infra/docker-compose.yml
+        run: docker compose -f infra/docker-compose.yml config

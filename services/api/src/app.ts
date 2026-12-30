@@ -12,6 +12,7 @@ import { createIntegrationsRouter } from "./routes/integrations";
 import { createInventoryRouter } from "./routes/inventory";
 import { createJobsRouter } from "./routes/jobs";
 import { createMasterDataRouter } from "./routes/masterData";
+import { createMetricsRouter } from "./routes/metrics";
 import { createProcurementRouter } from "./routes/procurement";
 import { createQualityAndDispatchRouter } from "./routes/qualityAndDispatch";
 import { createWorkOrderRouter } from "./routes/workOrders";
@@ -33,6 +34,7 @@ export function createApp({ config, isShuttingDown }: AppOptions): express.Appli
   app.use(requestLoggerMiddleware);
 
   app.use("/", createHealthRouter(config, isShuttingDown));
+  app.use("/", createMetricsRouter());
   app.use("/api/v1/auth", createAuthRouter());
   app.use("/api/v1", createMasterDataRouter());
   app.use("/api/v1", createProcurementRouter());
