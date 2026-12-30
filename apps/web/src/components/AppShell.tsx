@@ -42,9 +42,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-slate-50">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:flex lg:flex-col">
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-6">
-          <Link href="/" className="text-lg font-bold tracking-tight text-slate-900">
-            Supply<span className="text-sky-600">Sphere</span>
+        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
+          <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900">
+            <img src="/images/supplysphere-logo.svg" alt="SupplySphere" className="h-8 w-8 shrink-0" />
+            <span>
+              Supply<span className="text-sky-600">Sphere</span>
+            </span>
           </Link>
           <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
             India
@@ -80,10 +83,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 flex w-64 flex-col bg-white shadow-xl">
-            <div className="flex h-16 items-center justify-between border-b border-slate-200 px-6">
-              <span className="text-lg font-bold text-slate-900">
-                Supply<span className="text-sky-600">Sphere</span>
-              </span>
+            <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
+              <Link href="/" className="flex items-center gap-2.5 text-lg font-bold text-slate-900">
+                <img src="/images/supplysphere-logo.svg" alt="SupplySphere" className="h-8 w-8 shrink-0" />
+                <span>
+                  Supply<span className="text-sky-600">Sphere</span>
+                </span>
+              </Link>
               <button
                 type="button"
                 aria-label="Close navigation menu"

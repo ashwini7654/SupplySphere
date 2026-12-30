@@ -60,16 +60,20 @@ export default function LoginPage() {
             </p>
           </div>
           <div className="relative z-10 rounded-xl bg-slate-950/70 p-4 text-xs text-slate-300 backdrop-blur">
-            <p className="font-semibold text-white">Operator Accounts (Password: SupplySphere!2026)</p>
-            <p className="mt-1">procurement@supplysphere.io • warehouse@supplysphere.io</p>
-            <p>planner@supplysphere.io • quality@supplysphere.io • finance@supplysphere.io</p>
+            <p className="font-semibold text-white">Enterprise Operations Platform</p>
+            <p className="mt-1">
+              Append-only inventory ledger, deterministic MRP planning, and lot-level quality traceability.
+            </p>
           </div>
         </div>
 
         <div className="p-8">
           <div className="mb-6">
-            <Link href="/" className="text-xl font-bold text-slate-900">
-              Supply<span className="text-sky-600">Sphere</span>
+            <Link href="/" className="inline-flex items-center gap-2.5 text-xl font-bold text-slate-900">
+              <img src="/images/supplysphere-logo.svg" alt="SupplySphere" className="h-8 w-8" />
+              <span>
+                Supply<span className="text-sky-600">Sphere</span>
+              </span>
             </Link>
             <h1 className="mt-4 text-2xl font-bold text-slate-900">Sign in to your account</h1>
             <p className="mt-1 text-sm text-slate-600">

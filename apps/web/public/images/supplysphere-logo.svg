@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ss-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="ss-arc" x1="12" y1="20" x2="52" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#ss-bg)"/>
+  <!-- Isometric supply cube -->
+  <path d="M32 15L46 23V39L32 47L18 39V23L32 15Z" fill="#0f172a" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 15V31M32 31L46 23M32 31L18 23" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Orbital sphere ring -->
+  <ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(-24 32 32)" stroke="url(#ss-arc)" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="49" cy="24" r="3" fill="#f97316"/>
+  <circle cx="15" cy="40" r="3" fill="#10b981"/>
+</svg>

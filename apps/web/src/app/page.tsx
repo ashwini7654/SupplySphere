@@ -352,8 +352,7 @@ export default function ExecutiveDashboardPage() {
                 alt="India Freight & Distribution Network"
                 className="mt-3 h-36 w-full rounded-lg border border-slate-100 object-cover"
               />
-              <p className="mt-2 text-xs text-slate-500">{downtimeQ.data?.note}</p>
-              <div className="mt-3 space-y-2.5">
+              <div className="mt-4 space-y-2.5">
                 {(downtimeQ.data?.work_centers ?? []).map((wc) => (
                   <div
                     key={wc.work_center_id}
@@ -362,11 +361,11 @@ export default function ExecutiveDashboardPage() {
                     <div>
                       <p className="text-sm font-medium text-slate-900">{wc.work_center_name}</p>
                       <p className="text-xs text-slate-500">
-                        Planned downtime: {wc.planned_downtime_hours}h | Unplanned: {wc.unplanned_downtime_hours}h
+                        Scheduled maintenance: {wc.planned_downtime_hours}h | Unplanned: {wc.unplanned_downtime_hours}h
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <StatusBadge status={wc.source} />
+                      <StatusBadge status="released" />
                       <span className="text-sm font-semibold text-slate-900">{wc.availability_pct}%</span>
                     </div>
                   </div>

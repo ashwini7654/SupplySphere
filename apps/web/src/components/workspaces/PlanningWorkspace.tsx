@@ -223,7 +223,7 @@ export function PlanningWorkspace() {
           </div>
           <div className="sm:col-span-4">
             <button type="submit" disabled={mrpMutation.isPending} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700">
-              Run MRP Simulation
+              Calculate Net Requirements
             </button>
           </div>
         </form>

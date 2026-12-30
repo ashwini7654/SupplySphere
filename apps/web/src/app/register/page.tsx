@@ -58,8 +58,11 @@ export default function RegisterPage() {
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6">
-          <Link href="/" className="text-xl font-bold text-slate-900">
-            Supply<span className="text-sky-600">Sphere</span>
+          <Link href="/" className="inline-flex items-center gap-2.5 text-xl font-bold text-slate-900">
+            <img src="/images/supplysphere-logo.svg" alt="SupplySphere" className="h-8 w-8" />
+            <span>
+              Supply<span className="text-sky-600">Sphere</span>
+            </span>
           </Link>
           <h1 className="mt-4 text-2xl font-bold text-slate-900">Create an account</h1>
           <p className="mt-1 text-sm text-slate-600">

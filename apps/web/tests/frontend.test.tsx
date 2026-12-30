@@ -131,7 +131,7 @@ describe("SupplySphere Frontend Component Tests", () => {
     const qtyInput = screen.getByDisplayValue("50");
     await user.clear(qtyInput);
     await user.type(qtyInput, "0");
-    await user.click(screen.getByRole("button", { name: /run mrp simulation/i }));
+    await user.click(screen.getByRole("button", { name: /calculate net requirements/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/required qty must be > 0/i)).toBeInTheDocument();
